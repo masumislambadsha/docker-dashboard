@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    container_name: docker-dashboard-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DOCKER_SOCKET: /var/run/docker.sock
+      CORS_ORIGIN: http://localhost:3000
+    volumes:
+      # Gives the backend control of the host's Docker Engine (local use only).
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5000
+    container_name: docker-dashboard-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
